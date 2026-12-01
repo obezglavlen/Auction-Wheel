@@ -25,15 +25,27 @@ export interface AppState {
 }
 
 export const SECTOR_COLORS = [
-  '#dc2626',
-  '#2563eb',
-  '#059669',
-  '#d97706',
-  '#7c3aed',
-  '#db2777',
-  '#0891b2',
-  '#ea580c',
+  '#b33a3a',
+  '#30618f',
+  '#2e7b58',
+  '#bf8a36',
+  '#74508c',
+  '#a84f72',
+  '#2b7d80',
+  '#a95a2c',
 ];
+
+// Saves from the previous palette are remapped on load so old data matches the new wheel.
+const LEGACY_SECTOR_COLORS: Record<string, string> = {
+  '#dc2626': '#b33a3a',
+  '#2563eb': '#30618f',
+  '#059669': '#2e7b58',
+  '#d97706': '#bf8a36',
+  '#7c3aed': '#74508c',
+  '#db2777': '#a84f72',
+  '#0891b2': '#2b7d80',
+  '#ea580c': '#a95a2c',
+};
 
 export const defaultState: AppState = {
   participants: [],
@@ -181,7 +193,9 @@ export function loadState(): AppState {
     if (!data || typeof data !== 'object') return defaultState;
     if (!Array.isArray(data.participants)) return defaultState;
 
-    const validParticipants = data.participants.filter(isParticipant);
+    const validParticipants = data.participants
+      .filter(isParticipant)
+      .map((p) => ({ ...p, color: LEGACY_SECTOR_COLORS[p.color.toLowerCase()] ?? p.color }));
 
     return {
       participants: validParticipants,

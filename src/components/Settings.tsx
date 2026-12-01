@@ -100,7 +100,10 @@ export default function Settings({
             disabled={spinning}
             onChange={() => dispatch({ type: 'SET_SPIN_MODE', spinMode: 'single' })}
           />
-          Один победитель
+          <span className="radio-body">
+            <span>Один победитель</span>
+            <small>Спин выбирает одного победителя.</small>
+          </span>
         </label>
         <label className="radio-option">
           <input
@@ -110,7 +113,10 @@ export default function Settings({
             disabled={spinning}
             onChange={() => dispatch({ type: 'SET_SPIN_MODE', spinMode: 'elimination' })}
           />
-          На выбывание
+          <span className="radio-body">
+            <span>На выбывание</span>
+            <small>Каждый спин убирает участника с колеса.</small>
+          </span>
         </label>
       </section>
 
@@ -124,7 +130,14 @@ export default function Settings({
             disabled={spinning}
             onChange={() => dispatch({ type: 'SET_WEIGHT_MODE', weightMode: 'donation' })}
           />
-          Вес = донат
+          <span className="radio-body">
+            <span>Вес = донат</span>
+            <small>
+              {spinMode === 'elimination'
+                ? 'Чем больше сумма, тем меньше шанс выбыть.'
+                : 'Чем больше сумма, тем больше сектор.'}
+            </small>
+          </span>
         </label>
         <label className="radio-option">
           <input
@@ -134,7 +147,10 @@ export default function Settings({
             disabled={spinning}
             onChange={() => dispatch({ type: 'SET_WEIGHT_MODE', weightMode: 'equal' })}
           />
-          Вес = равный
+          <span className="radio-body">
+            <span>Вес = равный</span>
+            <small>У всех участников одинаковый шанс.</small>
+          </span>
         </label>
       </section>
 

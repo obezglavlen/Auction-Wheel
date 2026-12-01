@@ -77,7 +77,7 @@ export default function Participants({
   return (
     <div className="participants">
       {rows.length === 0 ? (
-        <p className="empty">Добавьте участников чтобы начать</p>
+        <p className="empty">Пока никого. Добавьте первого участника ниже.</p>
       ) : (
         <ul className="participant-list">
           {rows.map(({ participant, chance }) => {
@@ -144,7 +144,11 @@ export default function Participants({
             placeholder="Сумма"
             aria-label="Сумма"
           />
-          <button className="btn btn-primary" type="submit" disabled={spinning}>
+          <button
+            className="btn btn-primary"
+            type="submit"
+            disabled={spinning || !name.trim()}
+          >
             Добавить
           </button>
         </div>

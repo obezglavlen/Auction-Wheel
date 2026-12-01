@@ -25,14 +25,14 @@ export default function History({
       )}
 
       {items.length === 0 ? (
-        <p className="empty">История пуста</p>
+        <p className="empty">Спинов ещё не было. Запустите колесо.</p>
       ) : (
         <ol className="history-list">
           {items.map((name, index) => (
             <li
               key={`${name}-${index}`}
               className={`history-item${
-                index === 0 && name === latest ? ' winner' : ''
+                spinMode === 'single' && index === 0 && name === latest ? ' winner' : ''
               }`}
             >
               <span className="history-index">{items.length - index}</span>

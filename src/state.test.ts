@@ -130,4 +130,11 @@ describe('loadState', () => {
     stubStored(JSON.stringify({ participants: [participant('1', 'a')], eliminated: ['1', 'ghost'] }));
     expect(loadState().eliminated).toEqual(['1']);
   });
+
+  it('maps legacy sector colours to the current palette', () => {
+    stubStored(
+      JSON.stringify({ participants: [{ ...participant('1', 'a'), color: '#dc2626' }] })
+    );
+    expect(loadState().participants[0].color).toBe(SECTOR_COLORS[0]);
+  });
 });

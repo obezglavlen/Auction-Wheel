@@ -30,9 +30,10 @@ interface Frame {
   title: string;
 }
 
-const GOLD = '#e2b13b';
-const DARK = '#0a0a14';
-const FONT = 'Inter, system-ui, sans-serif';
+const GOLD = '#d7b26a';
+const DARK = '#0b0f0c';
+const FONT = "'Instrument Sans', system-ui, sans-serif";
+const TITLE_FONT = "'Bricolage Grotesque', Impact, sans-serif";
 
 const srOnly = {
   position: 'absolute',
@@ -95,13 +96,13 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
   if (sectors.length === 0) {
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.fillStyle = '#141422';
+    ctx.fillStyle = '#121a15';
     ctx.fill();
-    ctx.fillStyle = '#8a8fa3';
-    ctx.font = `600 16px ${FONT}`;
+    ctx.fillStyle = '#9aa696';
+    ctx.font = `600 ${Math.max(11, Math.min(16, size * 0.055))}px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Add participants', cx, cy);
+    ctx.fillText('Добавьте участников', cx, cy);
   } else {
     for (const sector of sectors) {
       wedge(ctx, cx, cy, radius, sector.startAngle + rotation, sector.endAngle + rotation);
@@ -114,7 +115,7 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
       if (sector) {
         wedge(ctx, cx, cy, radius, sector.startAngle + rotation, sector.endAngle + rotation);
         ctx.globalAlpha = gold ? 0.55 : pulse * 0.5;
-        ctx.fillStyle = gold ? GOLD : '#ffffff';
+        ctx.fillStyle = gold ? GOLD : '#f3ecdd';
         ctx.fill();
         ctx.globalAlpha = 1;
       }
@@ -131,6 +132,8 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
     }
 
     for (const sector of sectors) {
+      // The crowned single sector is already named in the center panel.
+      if (gold && sectors.length === 1) break;
       const span = sector.endAngle - sector.startAngle;
       const mid = (sector.startAngle + sector.endAngle) / 2 + rotation;
       const angle = deg2rad(mid - 90);
@@ -138,6 +141,12 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
       const y = cy + Math.sin(angle) * radius * 0.65;
 
       const midNormalized = ((mid % 360) + 360) % 360;
+      const labelSize = Math.max(9, Math.min(13, size * 0.048));
+      // Tangent space at the label radius: how many characters actually fit this sector.
+      const arc = (2 * Math.PI * radius * 0.65 * span) / 360;
+      const maxChars = Math.min(14, Math.max(2, Math.floor(arc / (labelSize * 0.62))));
+      // Too narrow for even a 2-character label or a percentage.
+      if (arc < 20) continue;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(deg2rad(mid));
@@ -149,19 +158,19 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
       ctx.shadowOffsetY = 1;
       if (span < 8) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-        ctx.font = `600 11px ${FONT}`;
+        ctx.font = `600 ${Math.max(8, labelSize - 2)}px ${FONT}`;
         ctx.fillText(`${Math.round(sector.percentage * 100)}%`, 0, 0);
       } else {
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `600 13px ${FONT}`;
-        ctx.fillText(truncate(sector.participant.name, 12), 0, 0);
+        ctx.fillStyle = '#f3ecdd';
+        ctx.font = `600 ${labelSize}px ${FONT}`;
+        ctx.fillText(truncate(sector.participant.name, maxChars), 0, 0);
       }
       ctx.restore();
     }
   }
 
   ctx.save();
-  ctx.shadowColor = 'rgba(226, 177, 59, 0.65)';
+  ctx.shadowColor = 'rgba(215, 178, 106, 0.7)';
   ctx.shadowBlur = Math.max(10, size * 0.028);
   ctx.beginPath();
   ctx.arc(cx, cy, ringOuter - ringWidth / 2, 0, Math.PI * 2);
@@ -191,7 +200,7 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
     const winner = sectors.find((s) => s.participant.id === winnerId);
     ctx.beginPath();
     ctx.arc(cx, cy, panelRadius, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(10, 10, 20, 0.88)';
+    ctx.fillStyle = 'rgba(11, 15, 12, 0.9)';
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = GOLD;
@@ -202,14 +211,14 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
     ctx.fillStyle = GOLD;
     // "ELIMINATED" is much wider than "WINNER" — shrink until it fits the panel.
     let titleSize = Math.min(48, size * 0.1);
-    const titleFont = (px: number) => `${px}px 'Bebas Neue', Impact, sans-serif`;
+    const titleFont = (px: number) => `700 ${px}px ${TITLE_FONT}`;
     ctx.font = titleFont(titleSize);
     while (titleSize > 14 && ctx.measureText(title).width > panelRadius * 1.7) {
       titleSize -= 2;
       ctx.font = titleFont(titleSize);
     }
     ctx.fillText(title, cx, cy - panelRadius * 0.22);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#f3ecdd';
     ctx.font = `600 ${Math.max(14, Math.min(20, size * 0.045))}px ${FONT}`;
     ctx.fillText(truncate(winner?.participant.name ?? '', 18), cx, cy + panelRadius * 0.26);
   } else if (!winnerId && sectors.length > 0) {
@@ -221,9 +230,9 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
       cy,
       centerRadius
     );
-    gradient.addColorStop(0, '#f9e3a0');
+    gradient.addColorStop(0, '#f4e2b4');
     gradient.addColorStop(0.55, GOLD);
-    gradient.addColorStop(1, '#a97b1f');
+    gradient.addColorStop(1, '#8f6f2e');
     ctx.beginPath();
     ctx.arc(cx, cy, centerRadius, 0, Math.PI * 2);
     ctx.fillStyle = gradient;
@@ -310,10 +319,10 @@ export default function Wheel({
       gold: goldRef.current,
       pulse: pulseRef.current,
       title: showFinal && finalParticipant
-        ? 'WINNER'
+        ? 'ПОБЕДИТЕЛЬ'
         : spinMode === 'elimination'
-          ? 'ELIMINATED'
-          : 'WINNER',
+          ? 'ВЫБЫЛ'
+          : 'ПОБЕДИТЕЛЬ',
     });
   }, [spinMode, showFinal, finalParticipant]);
 
@@ -342,6 +351,17 @@ export default function Wheel({
     canvas.height = Math.round(size * dpr);
     draw();
   }, [size, draw]);
+
+  // Webfonts may land after the first paint; redraw so canvas text uses them.
+  useEffect(() => {
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled && sizeRef.current > 0) draw();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [draw]);
 
   useEffect(() => {
     if (spinning) return;
@@ -474,17 +494,17 @@ export default function Wheel({
       : winner
         ? spinMode === 'elimination'
           ? `Выбыл: ${winner}`
-          : `Wheel of Fortune. Winner: ${winner}`
+          : `Победитель: ${winner}`
         : null;
   const label = outcome
     ? outcome
     : spinning
-      ? 'Wheel of Fortune spinning'
+      ? 'Колесо вращается'
       : activeCount === 0
-        ? 'Wheel of Fortune. Add participants'
+        ? 'Колесо Фортуны. Добавьте участников'
         : spinMode === 'elimination' && activeCount === 1
           ? 'Остался 1 участник. Нажмите, чтобы объявить победителя'
-          : `Wheel of Fortune with ${activeCount} participant${activeCount === 1 ? '' : 's'}`;
+          : `Колесо Фортуны: ${activeCount} участников`;
 
   return (
     <div

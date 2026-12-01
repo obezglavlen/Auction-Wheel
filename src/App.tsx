@@ -65,14 +65,55 @@ export default function App() {
   if (clean) {
     return (
       <div className="app clean">
-        <main className="wheel-area">{wheel}</main>
+        <main className="stage">
+          <div className="wheel-area">{wheel}</div>
+        </main>
       </div>
     );
   }
 
+  const roundOver =
+    state.spinMode === 'elimination' && activeCount === 1 && state.finalRevealed;
+  const spinLabel = roundOver
+    ? 'Сбросить раунд'
+    : crownPending
+      ? 'Объявить победителя'
+      : state.spinning
+        ? 'Крутится…'
+        : state.winner
+          ? 'Крутить ещё'
+          : 'Крутить';
+  const onStageAction = roundOver
+    ? () => dispatch({ type: 'RESET_ROUND' })
+    : pressSpin;
+  const stageDisabled = roundOver ? false : !spinReady;
+  const hint =
+    state.participants.length === 0
+      ? 'Добавьте участников, чтобы запустить колесо'
+      : roundOver
+        ? 'Новый раунд очистит историю'
+        : !spinReady && !state.spinning
+          ? activeCount < 2
+            ? 'Для спина нужно минимум 2 участника'
+            : 'Проверьте суммы участников'
+          : 'Клик по колесу или пробел';
+
   return (
     <div className="app">
-      <main className="wheel-area">{wheel}</main>
+      <main className="stage">
+        <div className="wheel-area">{wheel}</div>
+        <div className="stage-actions">
+          <button
+            type="button"
+            className="btn btn-primary btn-spin"
+            onClick={onStageAction}
+            disabled={stageDisabled}
+          >
+            {spinLabel}
+          </button>
+          <span className="stage-hint">{hint}</span>
+        </div>
+      </main>
       <Panel state={state} dispatch={dispatch} />
     </div>
   );

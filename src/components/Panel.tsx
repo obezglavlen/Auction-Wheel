@@ -26,6 +26,19 @@ export default function Panel({ state, dispatch }: PanelProps) {
 
   return (
     <aside className="panel">
+      <header className="panel-header">
+        <div>
+          <h1 className="brand-title">Колесо Фортуны</h1>
+          <p className="brand-meta">
+            На колесе: {active.length}
+            {eliminated.length > 0 ? `, выбыло: ${eliminated.length}` : ''}
+          </p>
+        </div>
+        <span className="mode-chip">
+          {state.spinMode === 'elimination' ? 'На выбывание' : 'Один победитель'}
+        </span>
+      </header>
+
       <nav className="tabs">
         {TABS.map(({ id, label }) => (
           <button
@@ -38,7 +51,7 @@ export default function Panel({ state, dispatch }: PanelProps) {
         ))}
       </nav>
 
-      <div className="tab-content">
+      <div className="tab-content" key={tab}>
         {tab === 'participants' && (
           <Participants
             participants={state.participants}
