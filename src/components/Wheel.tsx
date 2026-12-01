@@ -30,10 +30,9 @@ interface Frame {
   title: string;
 }
 
-const GOLD = '#d7b26a';
-const DARK = '#0b0f0c';
+const RING = '#e4e4e7';
+const DARK = '#09090a';
 const FONT = "'Instrument Sans', system-ui, sans-serif";
-const TITLE_FONT = "'Bricolage Grotesque', Impact, sans-serif";
 
 const srOnly = {
   position: 'absolute',
@@ -83,7 +82,7 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
   const cx = size / 2;
   const cy = size / 2;
   const ringOuter = size * 0.44;
-  const ringWidth = Math.min(Math.max(6, size * 0.02), ringOuter * 0.5);
+  const ringWidth = Math.min(Math.max(3, size * 0.008), ringOuter * 0.5);
   const radius = Math.max(1, ringOuter - ringWidth);
 
   ctx.clearRect(0, 0, size, size);
@@ -96,9 +95,9 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
   if (sectors.length === 0) {
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.fillStyle = '#121a15';
+    ctx.fillStyle = '#121214';
     ctx.fill();
-    ctx.fillStyle = '#9aa696';
+    ctx.fillStyle = '#8b8b90';
     ctx.font = `600 ${Math.max(11, Math.min(16, size * 0.055))}px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -114,8 +113,8 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
       const sector = sectors.find((s) => s.participant.id === winnerId);
       if (sector) {
         wedge(ctx, cx, cy, radius, sector.startAngle + rotation, sector.endAngle + rotation);
-        ctx.globalAlpha = gold ? 0.55 : pulse * 0.5;
-        ctx.fillStyle = gold ? GOLD : '#f3ecdd';
+        ctx.globalAlpha = gold ? 0.28 : pulse * 0.22;
+        ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.globalAlpha = 1;
       }
@@ -161,7 +160,7 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
         ctx.font = `600 ${Math.max(8, labelSize - 2)}px ${FONT}`;
         ctx.fillText(`${Math.round(sector.percentage * 100)}%`, 0, 0);
       } else {
-        ctx.fillStyle = '#f3ecdd';
+        ctx.fillStyle = '#f4f4f5';
         ctx.font = `600 ${labelSize}px ${FONT}`;
         ctx.fillText(truncate(sector.participant.name, maxChars), 0, 0);
       }
@@ -169,15 +168,11 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
     }
   }
 
-  ctx.save();
-  ctx.shadowColor = 'rgba(215, 178, 106, 0.7)';
-  ctx.shadowBlur = Math.max(10, size * 0.028);
   ctx.beginPath();
   ctx.arc(cx, cy, ringOuter - ringWidth / 2, 0, Math.PI * 2);
-  ctx.strokeStyle = GOLD;
+  ctx.strokeStyle = RING;
   ctx.lineWidth = ringWidth;
   ctx.stroke();
-  ctx.restore();
 
   if (sectors.length > 1) {
     ctx.strokeStyle = DARK;
@@ -200,49 +195,38 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
     const winner = sectors.find((s) => s.participant.id === winnerId);
     ctx.beginPath();
     ctx.arc(cx, cy, panelRadius, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(11, 15, 12, 0.9)';
+    ctx.fillStyle = 'rgba(9, 9, 10, 0.92)';
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = RING;
     ctx.stroke();
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = GOLD;
-    // "ELIMINATED" is much wider than "WINNER" — shrink until it fits the panel.
-    let titleSize = Math.min(48, size * 0.1);
-    const titleFont = (px: number) => `700 ${px}px ${TITLE_FONT}`;
+    ctx.fillStyle = '#ededee';
+    // "ПОБЕДИТЕЛЬ" is wider than "ВЫБЫЛ" — shrink until it fits the panel.
+    let titleSize = Math.min(44, size * 0.09);
+    const titleFont = (px: number) => `600 ${px}px ${FONT}`;
     ctx.font = titleFont(titleSize);
     while (titleSize > 14 && ctx.measureText(title).width > panelRadius * 1.7) {
       titleSize -= 2;
       ctx.font = titleFont(titleSize);
     }
     ctx.fillText(title, cx, cy - panelRadius * 0.22);
-    ctx.fillStyle = '#f3ecdd';
+    ctx.fillStyle = '#f4f4f5';
     ctx.font = `600 ${Math.max(14, Math.min(20, size * 0.045))}px ${FONT}`;
     ctx.fillText(truncate(winner?.participant.name ?? '', 18), cx, cy + panelRadius * 0.26);
   } else if (!winnerId && sectors.length > 0) {
-    const gradient = ctx.createRadialGradient(
-      cx - centerRadius * 0.3,
-      cy - centerRadius * 0.35,
-      centerRadius * 0.1,
-      cx,
-      cy,
-      centerRadius
-    );
-    gradient.addColorStop(0, '#f4e2b4');
-    gradient.addColorStop(0.55, GOLD);
-    gradient.addColorStop(1, '#8f6f2e');
     ctx.beginPath();
     ctx.arc(cx, cy, centerRadius, 0, Math.PI * 2);
-    ctx.fillStyle = gradient;
+    ctx.fillStyle = '#ededee';
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = DARK;
     ctx.stroke();
 
     ctx.fillStyle = DARK;
-    ctx.font = `800 ${Math.max(10, centerRadius * 0.36)}px ${FONT}`;
+    ctx.font = `700 ${Math.max(10, centerRadius * 0.36)}px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('SPIN', cx, cy);
@@ -251,20 +235,16 @@ function drawWheel(ctx: CanvasRenderingContext2D, size: number, frame: Frame): v
   const tipY = cy - ringOuter + ringWidth * 0.2;
   const baseY = tipY - Math.max(12, size * 0.03);
   const halfWidth = Math.max(8, size * 0.022);
-  ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
-  ctx.shadowBlur = 8;
   ctx.beginPath();
   ctx.moveTo(cx, tipY);
   ctx.lineTo(cx - halfWidth, baseY);
   ctx.lineTo(cx + halfWidth, baseY);
   ctx.closePath();
-  ctx.fillStyle = GOLD;
+  ctx.fillStyle = '#ededee';
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = DARK;
   ctx.stroke();
-  ctx.restore();
 }
 
 export default function Wheel({
@@ -457,7 +437,7 @@ export default function Wheel({
       const rotation = startRotation + total * eased;
 
       if (audio && volume > 0 && crossedBoundary(previous, rotation, boundaries)) {
-        playTick(audio, volume);
+        playTick(audio, volume, soundPreset);
       }
       previous = rotation;
       rotationRef.current = rotation;
@@ -468,7 +448,7 @@ export default function Wheel({
       } else {
         rotationRef.current = startRotation + total;
         draw();
-        if (volume > 0) playFanfare(audio, volume);
+        if (volume > 0) playFanfare(audio, volume, soundPreset);
         onSpinEnd(winnerParticipant.name, winnerParticipant.id);
         startReveal();
       }

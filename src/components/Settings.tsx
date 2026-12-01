@@ -1,6 +1,7 @@
 import { useRef, type ChangeEvent } from 'react';
 import { defaultState, isParticipant } from '../state';
 import type { Action, AppState, Participant, SpinMode, WeightMode } from '../state';
+import { createAudioContext, playFanfare } from '../audio';
 
 interface SettingsProps {
   participants: Participant[];
@@ -18,6 +19,9 @@ const SOUND_LABELS: Record<string, string> = {
   casino: 'Казино',
   '8bit': '8-бит',
   soft: 'Мягкий',
+  bell: 'Колокольчик',
+  marimba: 'Маримба',
+  synthwave: 'Синтвейв',
   silence: 'Тишина',
 };
 
@@ -34,6 +38,12 @@ export default function Settings({
 }: SettingsProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const volumePercent = Math.round(soundVolume * 100);
+  const soundOff = soundMuted || soundVolume <= 0 || soundPreset === 'silence';
+
+  const previewSound = () => {
+    if (soundOff) return;
+    playFanfare(createAudioContext(), soundVolume, soundPreset);
+  };
 
   const handleExport = () => {
     const data = {
@@ -76,7 +86,9 @@ export default function Settings({
               ? data.spinDuration
               : defaultState.spinDuration,
           soundPreset:
-            typeof data.soundPreset === 'string' ? data.soundPreset : defaultState.soundPreset,
+            typeof data.soundPreset === 'string' && data.soundPreset in SOUND_LABELS
+              ? data.soundPreset
+              : defaultState.soundPreset,
           soundVolume:
             typeof data.soundVolume === 'number' ? data.soundVolume : defaultState.soundVolume,
           soundMuted:
@@ -174,22 +186,33 @@ export default function Settings({
       </section>
 
       <section className="settings-group">
-        <label className="field">
+        <div className="field">
           <span className="group-title">Звук</span>
-          <select
-            value={soundPreset}
-            disabled={spinning}
-            onChange={(event) =>
-              dispatch({ type: 'SET_SOUND_PRESET', soundPreset: event.target.value })
-            }
-          >
-            {Object.entries(SOUND_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+          <div className="sound-row">
+            <select
+              aria-label="Звук"
+              value={soundPreset}
+              disabled={spinning}
+              onChange={(event) =>
+                dispatch({ type: 'SET_SOUND_PRESET', soundPreset: event.target.value })
+              }
+            >
+              {Object.entries(SOUND_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="btn btn-secondary btn-preview"
+              disabled={spinning || soundOff}
+              onClick={previewSound}
+            >
+              Прослушать
+            </button>
+          </div>
+        </div>
 
         <div className="field-head">
           <span className="group-title">Громкость</span>

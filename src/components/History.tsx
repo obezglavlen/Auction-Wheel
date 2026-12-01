@@ -21,7 +21,10 @@ export default function History({
   return (
     <div className="history">
       {spinMode === 'elimination' && finalWinner && (
-        <div className="final-winner">Финальный победитель: {finalWinner}</div>
+        <div className="final-winner">
+          <span>Финальный победитель</span>
+          <strong>{finalWinner}</strong>
+        </div>
       )}
 
       {items.length === 0 ? (
